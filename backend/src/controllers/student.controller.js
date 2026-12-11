@@ -32,8 +32,15 @@ const createStudent = async (req, res) => {
   res.status(201).json({ success: true, data: student });
 };
 
-// PUT /api/students/:id (admin)
+// PUT /api/students/:id (admin) - partial update: only the fields sent are changed
 const updateStudent = async (req, res) => {
+  if (!studentService.UPDATABLE_FIELDS.some((f) => Object.hasOwn(req.body, f))) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      `Send at least one field to update: ${studentService.UPDATABLE_FIELDS.join(', ')}`
+    );
+  }
   const student = await studentService.updateStudent(req.params.id, req.body);
   res.json({ success: true, data: student });
 };

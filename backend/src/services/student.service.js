@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
+const AppError = require('../utils/AppError');
 
 const SALT_ROUNDS = 10;
 
@@ -51,16 +52,29 @@ const createStudent = async (data) => {
   return formatStudent(result[0][0]);
 };
 
-// Overwrites all student fields, including the course (sp_update_student)
-const updateStudent = async (studentId, data) => {
+// Fields a student update may change
+const UPDATABLE_FIELDS = ['first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'course_id'];
+
+// Partial update: fields missing from `changes` keep their current values.
+// course_id: null removes the course; leaving it out keeps it.
+// sp_update_student overwrites every column, so we merge with the current row first.
+const updateStudent = async (studentId, changes) => {
+  const current = await findById(studentId);
+  if (!current) throw new AppError(404, 'STUDENT_NOT_FOUND', 'Student does not exist');
+
+  const merged = {};
+  for (const f of UPDATABLE_FIELDS) {
+    merged[f] = Object.hasOwn(changes, f) ? changes[f] : current[f];
+  }
+
   const [result] = await pool.query('CALL sp_update_student(?,?,?,?,?,?,?)', [
     studentId,
-    data.first_name,
-    data.last_name,
-    data.email,
-    data.phone,
-    data.date_of_birth,
-    data.course_id ?? null,
+    merged.first_name,
+    merged.last_name,
+    merged.email,
+    merged.phone,
+    merged.date_of_birth,
+    merged.course_id ?? null,
   ]);
   return formatStudent(result[0][0]);
 };
@@ -70,4 +84,12 @@ const deleteStudent = async (studentId, mode) => {
   await pool.query('CALL sp_delete_student(?,?)', [studentId, mode]);
 };
 
-module.exports = { findAll, findById, findByCourse, createStudent, updateStudent, deleteStudent };
+module.exports = {
+  UPDATABLE_FIELDS,
+  findAll,
+  findById,
+  findByCourse,
+  createStudent,
+  updateStudent,
+  deleteStudent,
+};

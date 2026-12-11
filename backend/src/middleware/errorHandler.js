@@ -17,6 +17,14 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Body larger than the express.json limit
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
+    });
+  }
+
   // MySQL errors (duplicates, FK failures, procedure SIGNALs) become 404/409/400
   const appError = err instanceof AppError ? err : err.sqlState ? mapDbError(err) : null;
   if (appError) {
