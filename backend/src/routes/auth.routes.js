@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { body } = require('express-validator');
-const { login, getMe } = require('../controllers/auth.controller');
+const { login, getMe, register } = require('../controllers/auth.controller');
+const { registerRules } = require('../validators/student.validators');
 const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
@@ -14,6 +15,7 @@ const loginRules = [
     .isString().withMessage('password must be a string'),
 ];
 
+router.post('/register', registerRules, validate, register);
 router.post('/login', loginRules, validate, login);
 router.get('/me', authenticate, getMe);
 

@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const AppError = require('../utils/AppError');
+const studentService = require('../services/student.service');
 
 // Compared against when the username is unknown, so response time doesn't reveal valid usernames
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
@@ -60,4 +61,10 @@ const getMe = async (req, res) => {
   res.json({ success: true, data: { user: rows[0] } });
 };
 
-module.exports = { login, getMe };
+// POST /api/auth/register - public student self-registration (always role 'student')
+const register = async (req, res) => {
+  const student = await studentService.createStudent(req.body);
+  res.status(201).json({ success: true, data: student });
+};
+
+module.exports = { login, getMe, register };

@@ -1,4 +1,5 @@
 const AppError = require('../utils/AppError');
+const mapDbError = require('../utils/dbErrors');
 
 // 404 for any route that did not match
 const notFound = (req, res, next) => {
@@ -16,10 +17,12 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
+  // MySQL errors (duplicates, FK failures, procedure SIGNALs) become 404/409/400
+  const appError = err instanceof AppError ? err : err.sqlState ? mapDbError(err) : null;
+  if (appError) {
+    return res.status(appError.statusCode).json({
       success: false,
-      error: { code: err.code, message: err.message },
+      error: { code: appError.code, message: appError.message },
     });
   }
 
