@@ -1,5 +1,17 @@
 # Student & Course Management System
 
+## Submission details
+
+| | |
+|---|---|
+| **Name** | Sakshi Malunjkar |
+| **College** | K.K. Wagh Institute of Engineering Education and Research |
+| **Department & Year of Passing** | AI & DS, 2027 |
+| **Task** | Backend – Student & Course Management |
+| **GitHub** | https://github.com/sakshi-malunjkar/student-course-management |
+
+## Overview
+
 A full-stack web application for managing students and the courses they are enrolled in. Administrators manage students and courses; students can register themselves and view their own profile. The REST API uses raw SQL with stored procedures and transactions, JWT authentication and role-based access control.
 
 ## Features
